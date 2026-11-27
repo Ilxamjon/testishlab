@@ -43,10 +43,18 @@ function student(parentId: string, input: StudentInput): StudentRecord {
   };
 }
 
-function fakeRepository(ownerId = PARENT_ID, parentStatus: "active" | "blocked" = "active") {
+function fakeRepository(
+  ownerId = PARENT_ID,
+  parentStatus: "active" | "blocked" = "active",
+  additionalParentIds: string[] = []
+) {
   const rows = new Map<string, StudentRecord>();
+  const existingParents = new Set([ownerId, ...additionalParentIds]);
   const repository: ParentStudentRepository = {
-    async getParent(id) { return id === ownerId ? parent(id, parentStatus) : null; },
+    async getParent(id) {
+      if (!existingParents.has(id)) return null;
+      return parent(id, id === ownerId ? parentStatus : "active");
+    },
     async updateParentLanguage(id, language) {
       return id === ownerId ? { ...parent(id), preferredLanguage: language } : null;
     },
@@ -147,12 +155,16 @@ describe("parent and student API", () => {
   });
 
   it("does not expose a student belonging to another parent", async () => {
-    app = await buildApp({ repository: fakeRepository(OTHER_PARENT_ID), accessTokenSecret: SECRET });
+    app = await buildApp({
+      repository: fakeRepository(OTHER_PARENT_ID, "active", [PARENT_ID]),
+      accessTokenSecret: SECRET
+    });
     const response = await app.inject({
       method: "PATCH", url: `/api/v1/students/${STUDENT_ID}`,
       headers: { authorization: `Bearer ${tokenFor(PARENT_ID)}` },
       payload: { fullName: "Changed Name", grade: 4, language: "ru" }
     });
-    expect(response.statusCode).toBe(401);
+    expect(response.statusCode).toBe(404);
+    expect(response.json().error.code).toBe("STUDENT_NOT_FOUND");
   });
 });
