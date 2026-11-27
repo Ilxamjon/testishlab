@@ -12,6 +12,8 @@ const schema = z.object({
   CORS_ORIGIN: z.string().default("http://localhost:5173"),
   DATABASE_URL: z.string().optional().default(""),
   DATABASE_URL_DIRECT: z.string().optional().default(""),
+  JWT_ACCESS_SECRET: z.string().optional().default(""),
+  JWT_REFRESH_SECRET: z.string().optional().default(""),
   TELEGRAM_BOT_TOKEN: z.string().optional().default(""),
   TELEGRAM_BOT_USERNAME: z.string().optional().default(""),
   MINI_APP_URL: z.string().url().default("http://localhost:5173")
