@@ -11,7 +11,7 @@ import type { LanguageCode } from "@testishlab/shared";
 
 export type ParentRecord = {
   id: string;
-  phoneNumber: string;
+  phoneNumber: string | null;
   preferredLanguage: LanguageCode;
   status: "active" | "blocked";
   phoneVerifiedAt: Date | null;

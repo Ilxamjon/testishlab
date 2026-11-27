@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { getDatabase, parents, telegramAccounts } from "@testishlab/database";
 import type { VerifiedTelegramInitData } from "./telegram-init-data.js";
 
