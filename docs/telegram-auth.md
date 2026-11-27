@@ -1,35 +1,20 @@
 # Telegram Mini App authentication
 
-## Security contract
+The Mini App sends the raw `Telegram.WebApp.initData` value to
+`POST /api/v1/auth/telegram` as JSON: `{ "initData": "..." }`.
 
-The Mini App must send the raw `Telegram.WebApp.initData` string to the API.
-Do not send `initDataUnsafe` as proof of identity and do not trust a Telegram
-user object supplied separately by the browser.
+The API validates Telegram's HMAC signature and auth date, creates or finds a
+parent linked to the Telegram user ID, then returns a one-hour HS256 bearer
+access token. The bot token remains server-side only.
 
-The API validator uses Telegram's Web Apps HMAC-SHA-256 verification scheme:
-the secret key is HMAC-SHA-256(`WebAppData`, bot token), and the data-check
-string is the sorted set of all init-data fields except `hash`.
+Telegram accounts are stored separately from parent records. Parent phone
+numbers are nullable; a Telegram login does not claim that a phone number was
+verified. A phone contact flow can be added later with explicit user action.
 
-The current validator rejects:
-- missing, duplicate, malformed, or mismatched hashes;
-- duplicate query keys;
-- invalid user JSON or user identifiers;
-- data older than 24 hours;
-- timestamps more than 60 seconds in the future;
-- payloads larger than 16 KiB.
+Apply migration `0001_telegram_parent_auth.sql` before enabling the endpoint.
+Set `TELEGRAM_BOT_TOKEN` and a random `JWT_ACCESS_SECRET` of at least 32
+characters in the server environment. Do not commit secrets.
 
-## Current implementation boundary
-
-`apps/api/src/auth/telegram-init-data.ts` implements signature and freshness
-verification and has unit tests. It is a security primitive, not yet a complete
-login flow: persistent Telegram-to-parent account linking, session issuance,
-logout/revocation, and Mini App client integration remain separate tasks.
-
-Telegram user ID is not a verified phone number. If a phone number is later
-needed, request the contact explicitly in the Telegram bot and record that
-consent separately. Do not treat Telegram profile data as phone verification.
-
-## Configuration
-
-Keep `TELEGRAM_BOT_TOKEN` only in the server environment. Never expose it to
-the Mini App, commit it, or include it in client bundles.
+This implementation does not yet provide refresh tokens, logout/revocation,
+phone contact linking, or the Mini App client login UI. Access tokens expire
+after one hour and must be obtained again through Telegram.

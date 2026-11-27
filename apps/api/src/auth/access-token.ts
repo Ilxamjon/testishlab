@@ -20,6 +20,18 @@ function decodeBase64Url(value: string): string | null {
   }
 }
 
+
+export function createParentAccessToken(parentId: string, secret: string, nowSeconds = Math.floor(Date.now() / 1000)): string {
+  if (secret.length < 32) throw new Error("JWT access secret must contain at least 32 characters.");
+  const header = Buffer.from(JSON.stringify({ alg: "HS256", typ: "JWT" })).toString("base64url");
+  const payload = Buffer.from(JSON.stringify({
+    sub: parentId, iss: ISSUER, aud: AUDIENCE, iat: nowSeconds, exp: nowSeconds + 60 * 60
+  })).toString("base64url");
+  const input = `${header}.${payload}`;
+  const signature = createHmac("sha256", secret).update(input).digest("base64url");
+  return `${input}.${signature}`;
+}
+
 export function verifyParentAccessToken(
   token: string,
   secret: string,

@@ -46,7 +46,7 @@ export const gradeSubjects = pgTable("grade_subjects", {
 
 export const parents = pgTable("parents", {
   id: uuid("id").defaultRandom().primaryKey(),
-  phoneNumber: varchar("phone_number", { length: 20 }).notNull(),
+  phoneNumber: varchar("phone_number", { length: 20 }),
   preferredLanguage: languageEnum("preferred_language").notNull().default("uz"),
   status: parentStatusEnum("status").notNull().default("active"),
   phoneVerifiedAt: timestamp("phone_verified_at", { withTimezone: true }),
@@ -123,4 +123,19 @@ export const studentConsents = pgTable("student_consents", {
   index("student_consents_parent_id_idx").on(table.parentId),
   index("student_consents_student_id_idx").on(table.studentId),
   index("student_consents_type_idx").on(table.consentType)
+]);
+
+
+export const telegramAccounts = pgTable("telegram_accounts", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  parentId: uuid("parent_id").notNull().references(() => parents.id),
+  telegramUserId: varchar("telegram_user_id", { length: 32 }).notNull(),
+  username: varchar("username", { length: 64 }),
+  firstName: varchar("first_name", { length: 256 }).notNull(),
+  lastName: varchar("last_name", { length: 256 }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow()
+}, (table) => [
+  uniqueIndex("telegram_accounts_parent_uidx").on(table.parentId),
+  uniqueIndex("telegram_accounts_user_id_uidx").on(table.telegramUserId)
 ]);

@@ -5,6 +5,7 @@ import rateLimit from "@fastify/rate-limit";
 import { checkDatabaseConnection, isDatabaseConfigured } from "@testishlab/database";
 import { env } from "./config/env.js";
 import { registerParentRoutes } from "./parents/routes.js";
+import { registerTelegramAuthRoute } from "./auth/telegram-route.js";
 import { databaseParentStudentRepository, type ParentStudentRepository } from "./parents/repository.js";
 
 type BuildAppOptions = {
@@ -46,6 +47,11 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
       });
     }
     return { success: true, data: { status: "ready", database: "connected" } };
+  });
+
+  await registerTelegramAuthRoute(app, {
+    botToken: env.TELEGRAM_BOT_TOKEN,
+    accessTokenSecret: options.accessTokenSecret ?? env.JWT_ACCESS_SECRET
   });
 
   await registerParentRoutes(app, {
