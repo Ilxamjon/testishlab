@@ -4,8 +4,15 @@ import helmet from "@fastify/helmet";
 import rateLimit from "@fastify/rate-limit";
 import { checkDatabaseConnection, isDatabaseConfigured } from "@testishlab/database";
 import { env } from "./config/env.js";
+import { registerParentRoutes } from "./parents/routes.js";
+import { databaseParentStudentRepository, type ParentStudentRepository } from "./parents/repository.js";
 
-export async function buildApp(): Promise<FastifyInstance> {
+type BuildAppOptions = {
+  repository?: ParentStudentRepository;
+  accessTokenSecret?: string;
+};
+
+export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyInstance> {
   const app = Fastify({
     logger: { level: env.LOG_LEVEL },
     requestIdHeader: "x-request-id",
@@ -39,6 +46,11 @@ export async function buildApp(): Promise<FastifyInstance> {
       });
     }
     return { success: true, data: { status: "ready", database: "connected" } };
+  });
+
+  await registerParentRoutes(app, {
+    repository: options.repository ?? databaseParentStudentRepository,
+    accessTokenSecret: options.accessTokenSecret ?? env.JWT_ACCESS_SECRET
   });
 
   app.setNotFoundHandler((_request, reply) => {
