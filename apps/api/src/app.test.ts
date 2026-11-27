@@ -1,0 +1,3 @@
+import {afterEach,describe,expect,it} from "vitest";
+import {buildApp} from "./app.js";
+describe("API health endpoints",()=>{let app:Awaited<ReturnType<typeof buildApp>>|undefined;afterEach(async()=>{await app?.close();app=undefined;});it("returns service health",async()=>{app=await buildApp();const res=await app.inject({method:"GET",url:"/health"});expect(res.statusCode).toBe(200);expect(res.json().data.status).toBe("ok");});it("returns consistent 404",async()=>{app=await buildApp();const res=await app.inject({method:"GET",url:"/missing"});expect(res.statusCode).toBe(404);expect(res.json().error.code).toBe("NOT_FOUND");});});
