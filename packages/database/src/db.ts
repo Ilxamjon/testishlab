@@ -1,9 +1,11 @@
-import "dotenv/config";
+import { config } from "dotenv";
+import { fileURLToPath } from "node:url";
 import { Pool } from "pg";
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import { sql } from "drizzle-orm";
 import * as schema from "./schema/index.js";
 
+config({ path: fileURLToPath(new URL("../../../.env", import.meta.url)) });
 const connectionString = process.env.DATABASE_URL;
 let pool: Pool | undefined;
 let database: NodePgDatabase<typeof schema> | undefined;

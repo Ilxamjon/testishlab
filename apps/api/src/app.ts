@@ -50,21 +50,12 @@ export async function buildApp(): Promise<FastifyInstance> {
 
   app.setErrorHandler((error, request, reply) => {
     request.log.error({ err: error }, "Request failed");
-    const details = (typeof error === "object" && error !== null ? error : {}) as {
-      statusCode?: unknown;
-      message?: unknown;
-    };
-    const statusCode =
-      typeof details.statusCode === "number" && details.statusCode >= 400
-        ? details.statusCode
-        : 500;
-    const message =
-      typeof details.message === "string" ? details.message : "Unknown request error.";
+    const statusCode = error.statusCode && error.statusCode >= 400 ? error.statusCode : 500;
     return reply.code(statusCode).send({
       success: false,
       error: {
         code: statusCode >= 500 ? "INTERNAL_ERROR" : "REQUEST_ERROR",
-        message: statusCode >= 500 ? "An unexpected error occurred." : message
+        message: statusCode >= 500 ? "An unexpected error occurred." : error.message
       }
     });
   });

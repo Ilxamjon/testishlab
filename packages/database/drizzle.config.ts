@@ -1,6 +1,8 @@
-import "dotenv/config";
+import { config } from "dotenv";
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "drizzle-kit";
 
+config({ path: fileURLToPath(new URL("../../.env", import.meta.url)) });
 const migrationUrl = process.env.DATABASE_URL_DIRECT ?? process.env.DATABASE_URL;
 if (!migrationUrl) {
   console.warn("DATABASE_URL_DIRECT is not set. Schema generation is local-only; set a direct URL before running migrations.");
