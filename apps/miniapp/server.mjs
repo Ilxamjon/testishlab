@@ -3,12 +3,18 @@ import { readFile } from "node:fs/promises";
 import { extname, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = fileURLToPath(new URL(".", import.meta.url));
+const root = resolve(fileURLToPath(new URL(".", import.meta.url)));
 const port = Number(process.env.MINIAPP_PORT || 5173);
 const types = { ".html":"text/html; charset=utf-8", ".css":"text/css; charset=utf-8", ".js":"text/javascript; charset=utf-8", ".json":"application/json; charset=utf-8" };
 
 createServer(async (request, response) => {
-  const pathname = decodeURIComponent(new URL(request.url || "/", "http://localhost").pathname);
+  let pathname;
+  try {
+    pathname = decodeURIComponent(new URL(request.url || "/", "http://localhost").pathname);
+  } catch {
+    response.writeHead(400).end("Bad request");
+    return;
+  }
   const relative = pathname === "/" ? "index.html" : pathname.replace(/^\/+/, "");
   const file = resolve(root, relative);
   if (file !== root && !file.startsWith(root + sep)) {
