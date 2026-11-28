@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f7fb">
+  <title>Testishlab</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Testishlab bosh sahifa">
+        <span class="brand-mark">T</span><span>Testishlab</span>
+      </a>
+      <label class="language-picker">
+        <span class="sr-only" data-i18n="language.choose">Tilni tanlang</span>
+        <select id="languageSelect" aria-label="Language">
+          <option value="kaa">Qaraqalpaqsha</option>
+          <option value="uz" selected>O‘zbekcha</option>
+          <option value="ru">Русский</option>
+        </select>
+      </label>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <span class="eyebrow" data-i18n="hero.eyebrow">Bilim sari birinchi qadam</span>
+          <h1 data-i18n="welcome.title">Testishlab platformasiga xush kelibsiz</h1>
+          <p data-i18n="welcome.description">Matematika bilimlaringizni sinab ko‘ring.</p>
+        </div>
+        <div class="hero-art" aria-hidden="true"><span>＋</span><span>÷</span><span>×</span><b>123</b></div>
+      </section>
+
+      <div id="notice" class="notice" role="status" hidden></div>
+      <section id="previewNotice" class="preview-notice" hidden>
+        <strong data-i18n="preview.title">Ko‘rib chiqish rejimi</strong>
+        <p data-i18n="preview.description">Haqiqiy ota-ona hisobi uchun Mini App'ni Telegram ichidan oching.</p>
+      </section>
+
+      <section class="section-heading">
+        <div><span class="eyebrow" data-i18n="family.eyebrow">OILA</span><h2 data-i18n="family.title">Farzandlarim</h2></div>
+        <span id="studentCount" class="count-pill">0</span>
+      </section>
+
+      <section id="studentList" class="student-list">
+        <div class="empty-state">
+          <span class="empty-icon">✦</span>
+          <strong data-i18n="family.emptyTitle">Hali farzand qo‘shilmagan</strong>
+          <p data-i18n="family.emptyText">Farzandingiz profilini yarating va bilim yo‘lini boshlang.</p>
+        </div>
+      </section>
+
+      <section class="add-card">
+        <div class="add-card-heading">
+          <div class="add-icon">＋</div>
+          <div><h3 data-i18n="student.add">Farzand qo‘shish</h3><p data-i18n="student.addHint">O‘quvchi ma’lumotlarini kiriting.</p></div>
+        </div>
+        <form id="studentForm">
+          <label for="studentName" data-i18n="student.name">Farzandning ism-familiyasi</label>
+          <input id="studentName" name="fullName" type="text" minlength="2" maxlength="120" autocomplete="name" required placeholder="Masalan, Ali Valiyev">
+          <div class="form-row">
+            <div><label for="studentGrade" data-i18n="student.grade">Sinf</label>
+              <select id="studentGrade" name="grade" required><option value="3">3-sinf</option><option value="4">4-sinf</option></select>
+            </div>
+            <div><label for="studentLanguage" data-i18n="student.language">Ta’lim tili</label>
+              <select id="studentLanguage" name="language" required>
+                <option value="kaa">Qaraqalpaqsha</option><option value="uz" selected>O‘zbekcha</option><option value="ru">Русский</option>
+              </select>
+            </div>
+          </div>
+          <button id="addStudentButton" class="primary-button" type="submit"><span>＋</span><span data-i18n="student.addButton">Farzandni saqlash</span></button>
+        </form>
+      </section>
+
+      <section class="learning-card">
+        <div class="learning-icon">∑</div>
+        <div><span class="eyebrow" data-i18n="learning.eyebrow">KEYINGI QADAM</span><h3 data-i18n="learning.title">Matematika mashqlari</h3><p data-i18n="learning.description">Farzand profili yaratilgach, mashqlar bo‘limi ochiladi.</p></div>
+        <span class="soon-pill" data-i18n="learning.soon">Tez kunda</span>
+      </section>
+    </main>
+    <footer><span>© 2026 Testishlab</span><span data-i18n="footer.caption">Bilim — kelajak poydevori</span></footer>
+  </div>
+  <script src="./app.js" defer></script>
+</body>
+</html>
