@@ -3,88 +3,80 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f5f7fb">
+  <meta name="theme-color" content="#f4f7fb">
   <title>Testishlab</title>
   <link rel="stylesheet" href="./styles.css">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
-  <div class="app-shell">
+  <div class="phone">
     <header class="topbar">
-      <a class="brand" href="#" aria-label="Testishlab bosh sahifa">
-        <span class="brand-mark">T</span><span>Testishlab</span>
+      <a class="brand" href="#home" data-tab="home" aria-label="Testishlab">
+        <span class="brand-mark">T</span>
+        <span>Testishlab</span>
       </a>
-      <label class="language-picker">
-        <span class="sr-only" data-i18n="language.choose">Tilni tanlang</span>
-        <select id="languageSelect" aria-label="Language">
-          <option value="kaa">Qaraqalpaqsha</option>
-          <option value="uz" selected>O‘zbekcha</option>
-          <option value="ru">Русский</option>
-        </select>
-      </label>
+      <div class="top-actions">
+        <button class="icon-chip" type="button" data-tab="rating" id="streakButton">
+          <span aria-hidden="true">🔥</span>
+          <span id="streakCount">0</span>
+        </button>
+        <button class="icon-button" type="button" data-tab="results" data-i18n-aria="nav.results" aria-label="Natijalar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 8v4.5l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+        <button class="icon-button" type="button" data-action="alerts" data-i18n-aria="alerts.label" aria-label="Xabarlar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V10a6 6 0 1 1 12 0v6l1.5 2h-15L6 16Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 19a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+        </button>
+        <label class="language-picker">
+          <span class="sr-only" data-i18n="language.choose">Tilni tanlang</span>
+          <select id="languageSelect" aria-label="Language">
+            <option value="kaa">Qaraqalpaqsha</option>
+            <option value="uz" selected>O‘zbekcha</option>
+            <option value="ru">Русский</option>
+          </select>
+        </label>
+      </div>
     </header>
 
-    <main>
-      <section class="hero">
-        <div class="hero-copy">
-          <span class="eyebrow" data-i18n="hero.eyebrow">Bilim sari birinchi qadam</span>
-          <h1 data-i18n="welcome.title">Testishlab platformasiga xush kelibsiz</h1>
-          <p data-i18n="welcome.description">Matematika bilimlaringizni sinab ko‘ring.</p>
-        </div>
-        <div class="hero-art" aria-hidden="true"><span>＋</span><span>÷</span><span>×</span><b>123</b></div>
-      </section>
+    <div id="notice" class="notice" role="status" hidden></div>
+    <div id="alerts" class="alerts" hidden></div>
+    <main id="view"></main>
 
-      <div id="notice" class="notice" role="status" hidden></div>
-      <section id="previewNotice" class="preview-notice" hidden>
-        <strong data-i18n="preview.title">Ko‘rib chiqish rejimi</strong>
-        <p data-i18n="preview.description">Haqiqiy ota-ona hisobi uchun Mini App'ni Telegram ichidan oching.</p>
-      </section>
-
-      <section class="section-heading">
-        <div><span class="eyebrow" data-i18n="family.eyebrow">OILA</span><h2 data-i18n="family.title">Farzandlarim</h2></div>
-        <span id="studentCount" class="count-pill">0</span>
-      </section>
-
-      <section id="studentList" class="student-list">
-        <div class="empty-state">
-          <span class="empty-icon">✦</span>
-          <strong data-i18n="family.emptyTitle">Hali farzand qo‘shilmagan</strong>
-          <p data-i18n="family.emptyText">Farzandingiz profilini yarating va bilim yo‘lini boshlang.</p>
-        </div>
-      </section>
-
-      <section class="add-card">
-        <div class="add-card-heading">
-          <div class="add-icon">＋</div>
-          <div><h3 data-i18n="student.add">Farzand qo‘shish</h3><p data-i18n="student.addHint">O‘quvchi ma’lumotlarini kiriting.</p></div>
-        </div>
-        <form id="studentForm">
-          <label for="studentName" data-i18n="student.name">Farzandning ism-familiyasi</label>
-          <input id="studentName" name="fullName" type="text" minlength="2" maxlength="120" autocomplete="name" required placeholder="Masalan, Ali Valiyev">
-          <div class="form-row">
-            <div><label for="studentGrade" data-i18n="student.grade">Sinf</label>
-              <select id="studentGrade" name="grade" required><option value="3">3-sinf</option><option value="4">4-sinf</option></select>
-            </div>
-            <div><label for="studentLanguage" data-i18n="student.language">Ta’lim tili</label>
-              <select id="studentLanguage" name="language" required>
-                <option value="kaa">Qaraqalpaqsha</option><option value="uz" selected>O‘zbekcha</option><option value="ru">Русский</option>
-              </select>
-            </div>
-          </div>
-          <button id="addStudentButton" class="primary-button" type="submit"><span>＋</span><span data-i18n="student.addButton">Farzandni saqlash</span></button>
-        </form>
-      </section>
-
-      <section class="learning-card">
-        <div class="learning-icon">∑</div>
-        <div><span class="eyebrow" data-i18n="learning.eyebrow">KEYINGI QADAM</span><h3 data-i18n="learning.title">Matematika mashqlari</h3><p data-i18n="learning.description">Farzand profili yaratilgach, mashqlar bo‘limi ochiladi.</p></div>
-        <span class="soon-pill" data-i18n="learning.soon">Tez kunda</span>
-      </section>
-    </main>
-    <footer><span>© 2026 Testishlab</span><span data-i18n="footer.caption">Bilim — kelajak poydevori</span></footer>
+    <nav class="tabbar" aria-label="Testishlab">
+      <button type="button" data-tab="courses">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 5l9 5-9 5-9-5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M7.5 12.5V16c0 .6 2 2.2 4.5 2.2s4.5-1.6 4.5-2.2v-3.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+        <span data-i18n="nav.courses">Kurslar</span>
+      </button>
+      <button type="button" data-tab="results">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="12" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 9h6M9 13h6M9 17h3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <span data-i18n="nav.results">Natijalar</span>
+      </button>
+      <button type="button" data-tab="home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1v-8.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        <span data-i18n="nav.home">Bosh sahifa</span>
+      </button>
+      <button type="button" data-tab="rating">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v3a5 5 0 0 1-10 0V4Z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 6H4.5A2.5 2.5 0 0 0 7 10M17 6h2.5A2.5 2.5 0 0 1 17 10M12 14v3M9 20h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <span data-i18n="nav.rating">Reyting</span>
+      </button>
+      <button type="button" data-tab="profile">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6 19.2c1.2-2.4 3.2-3.5 6-3.5s4.8 1.1 6 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <span data-i18n="nav.profile">Profil</span>
+      </button>
+    </nav>
   </div>
+
+  <div id="exitModal" class="modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="exitTitle">
+      <h3 id="exitTitle" data-i18n="quiz.exitTitle">Sinovdan chiqish</h3>
+      <p data-i18n="quiz.exitText">Rostdan ham sinovdan chiqmoqchimisiz? Javoblar saqlanmaydi.</p>
+      <div class="modal-actions">
+        <button type="button" data-action="cancel-exit" data-i18n="quiz.stay">Bekor qilish</button>
+        <button type="button" class="danger" data-action="confirm-exit" data-i18n="quiz.leave">Ha, chiqish</button>
+      </div>
+    </div>
+  </div>
+
   <script src="./config.js"></script>
   <script src="./app.js" defer></script>
 </body>
 </html>
-

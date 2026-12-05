@@ -7,9 +7,11 @@ import { env } from "./config/env.js";
 import { registerParentRoutes } from "./parents/routes.js";
 import { registerTelegramAuthRoute } from "./auth/telegram-route.js";
 import { databaseParentStudentRepository, type ParentStudentRepository } from "./parents/repository.js";
+import type { PracticeRepository } from "./practice/repository.js";
 
 type BuildAppOptions = {
   repository?: ParentStudentRepository;
+  practiceRepository?: PracticeRepository;
   accessTokenSecret?: string;
 };
 
@@ -56,7 +58,8 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
 
   await registerParentRoutes(app, {
     repository: options.repository ?? databaseParentStudentRepository,
-    accessTokenSecret: options.accessTokenSecret ?? env.JWT_ACCESS_SECRET
+    accessTokenSecret: options.accessTokenSecret ?? env.JWT_ACCESS_SECRET,
+    ...(options.practiceRepository ? { practiceRepository: options.practiceRepository } : {})
   });
 
   app.setNotFoundHandler((_request, reply) => {

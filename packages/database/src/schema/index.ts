@@ -126,6 +126,81 @@ export const studentConsents = pgTable("student_consents", {
 ]);
 
 
+export const practiceBlocks = pgTable("practice_blocks", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  topicId: uuid("topic_id").notNull().references(() => topics.id),
+  slug: varchar("slug", { length: 100 }).notNull(),
+  sortOrder: integer("sort_order").notNull().default(0),
+  isActive: boolean("is_active").notNull().default(true),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow()
+}, (table) => [
+  index("practice_blocks_topic_id_idx").on(table.topicId),
+  uniqueIndex("practice_blocks_topic_slug_uidx").on(table.topicId, table.slug)
+]);
+
+export const practiceQuestions = pgTable("practice_questions", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  blockId: uuid("block_id").notNull().references(() => practiceBlocks.id),
+  sortOrder: integer("sort_order").notNull().default(0),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow()
+}, (table) => [
+  index("practice_questions_block_id_idx").on(table.blockId)
+]);
+
+export const practiceQuestionTranslations = pgTable("practice_question_translations", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  questionId: uuid("question_id").notNull().references(() => practiceQuestions.id),
+  language: languageEnum("language").notNull(),
+  prompt: text("prompt").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow()
+}, (table) => [
+  uniqueIndex("practice_question_translations_question_language_uidx").on(table.questionId, table.language)
+]);
+
+export const practiceChoices = pgTable("practice_choices", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  questionId: uuid("question_id").notNull().references(() => practiceQuestions.id),
+  sortOrder: integer("sort_order").notNull().default(0),
+  isCorrect: boolean("is_correct").notNull().default(false),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow()
+}, (table) => [
+  index("practice_choices_question_id_idx").on(table.questionId)
+]);
+
+export const practiceChoiceTranslations = pgTable("practice_choice_translations", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  choiceId: uuid("choice_id").notNull().references(() => practiceChoices.id),
+  language: languageEnum("language").notNull(),
+  text: varchar("text", { length: 200 }).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow()
+}, (table) => [
+  uniqueIndex("practice_choice_translations_choice_language_uidx").on(table.choiceId, table.language)
+]);
+
+export const practiceAttempts = pgTable("practice_attempts", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  studentId: uuid("student_id").notNull().references(() => students.id),
+  blockId: uuid("block_id").notNull().references(() => practiceBlocks.id),
+  correctCount: integer("correct_count").notNull(),
+  totalCount: integer("total_count").notNull(),
+  percent: integer("percent").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow()
+}, (table) => [
+  index("practice_attempts_student_created_idx").on(table.studentId, table.createdAt),
+  index("practice_attempts_block_id_idx").on(table.blockId)
+]);
+
+export const practiceAttemptAnswers = pgTable("practice_attempt_answers", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  attemptId: uuid("attempt_id").notNull().references(() => practiceAttempts.id),
+  questionId: uuid("question_id").notNull().references(() => practiceQuestions.id),
+  choiceId: uuid("choice_id").references(() => practiceChoices.id),
+  isCorrect: boolean("is_correct").notNull()
+}, (table) => [
+  uniqueIndex("practice_attempt_answers_attempt_question_uidx").on(table.attemptId, table.questionId),
+  index("practice_attempt_answers_attempt_id_idx").on(table.attemptId)
+]);
+
 export const telegramAccounts = pgTable("telegram_accounts", {
   id: uuid("id").defaultRandom().primaryKey(),
   parentId: uuid("parent_id").notNull().references(() => parents.id),

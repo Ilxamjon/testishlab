@@ -3,6 +3,8 @@ import { z } from "zod";
 import { languageCodes } from "@testishlab/shared";
 import { verifyParentAccessToken } from "../auth/access-token.js";
 import type { ParentStudentRepository, StudentInput } from "./repository.js";
+import { registerPracticeRoutes } from "../practice/routes.js";
+import { databasePracticeRepository, type PracticeRepository } from "../practice/repository.js";
 
 const languageSchema = z.enum(languageCodes);
 const studentSchema = z.object({
@@ -16,6 +18,7 @@ const uuidSchema = z.string().uuid();
 type RouteOptions = {
   repository: ParentStudentRepository;
   accessTokenSecret: string;
+  practiceRepository?: PracticeRepository;
 };
 
 declare module "fastify" {
@@ -151,5 +154,10 @@ export async function registerParentRoutes(app: FastifyInstance, options: RouteO
       success: false, error: { code: "STUDENT_NOT_FOUND", message: "Student was not found for this parent." }
     });
     return reply.send({ success: true, data: { id: request.params.studentId, status: "inactive" } });
+  });
+
+  await registerPracticeRoutes(app, {
+    repository: options.practiceRepository ?? databasePracticeRepository,
+    authenticate
   });
 }
