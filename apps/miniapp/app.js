@@ -521,7 +521,16 @@ function topicsFor(subject, grade = activeGrade()) {
       remote: true
     }))
   }));
-  return [...remote, ...local.filter((topic) => topic.id !== "add")];
+  return remote.length ? remote : local;
+}
+function childSwitcher() {
+  if (students.length < 2) return "";
+  const buttons = students.map((student) => {
+    const label = `${student.fullName} · ${t("student.gradeLabel", { grade: student.grade })}`;
+    const selected = student.id === selectedStudentId ? "is-selected" : "";
+    return `<button type="button" class="${selected}" data-action="select-student" data-id="${escapeHtml(student.id)}">${escapeHtml(label)}</button>`;
+  }).join("");
+  return `<div class="child-switch">${buttons}</div>`;
 }
 function locate(subjectId, topicId, blockId, grade = activeGrade()) {
   const subject = subjectById(subjectId);
@@ -640,8 +649,7 @@ function renderHome() {
   const streak = streakOf();
   const hello = name ? t("home.helloName", { name }) : t("home.hello");
   const preview = telegram?.initData ? "" : `<section class="preview-note"><strong>${escapeHtml(t("preview.title"))}</strong><p>${escapeHtml(t("preview.description"))}</p></section>`;
-  const switcher = students.length > 1 ? `<div class="child-switch">${students.map((student) => `<button type="button" class="${student.id === selectedStudentId ? "is-selected" : ""}" data-action="select-student" data-id="${escapeHtml(student.id)}">${escapeHtml(student.fullName)}</button>`).join("")}</div>` : "";
-  return `${preview}${switcher}
+  return `${preview}${childSwitcher()}
     <section class="hero">
       <div class="hero-pills">${streak ? `<span class="pill">${escapeHtml(t("home.active", { days: streak }))}</span>` : ""}<span class="avatar">${escapeHtml(initials(name || "T"))}</span></div>
       <h1>${escapeHtml(hello)}</h1>
@@ -669,8 +677,11 @@ function renderTopics(subjectId) {
       <span class="chevron">›</span>
     </button>`;
   }).join("");
+  const learner = selectedStudent();
+  const learnerLabel = learner?.fullName ? `${learner.fullName} · ${t("student.gradeLabel", { grade })}` : t("student.gradeLabel", { grade });
   return `${pageHead(`<b>${escapeHtml(t(subject.titleKey))}</b>`)}
-    <section class="banner"><div><strong>${escapeHtml(t(subject.titleKey))}</strong><span>${escapeHtml(t("topics.summary", stats))} · ${escapeHtml(t("student.gradeLabel", { grade }))}</span></div><b class="percent-pill">${stats.percent}%</b></section>
+    ${childSwitcher()}
+    <section class="banner"><div><strong>${escapeHtml(t(subject.titleKey))}</strong><span>${escapeHtml(t("topics.summary", stats))} · ${escapeHtml(learnerLabel)}</span></div><b class="percent-pill">${stats.percent}%</b></section>
     <div class="mini-stats"><div><strong>${stats.done}/${stats.blocks}</strong><span>${escapeHtml(t("topics.doneBlocks"))}</span></div><div><strong>${stats.questionCount}</strong><span>${escapeHtml(t("topics.questions"))}</span></div><div><strong>${stats.percent}%</strong><span>${escapeHtml(t("topics.average"))}</span></div></div>
     <h2 class="section-title">${escapeHtml(t("topics.title"))}</h2><div class="stack">${rows}</div>`;
 }
@@ -913,6 +924,7 @@ async function setLanguage(language) {
       route.title = data.topicTitle;
       route.questions = data.questions;
     }
+    hideNotice();
     render();
   } catch (error) {
     showNotice(error.message);
@@ -928,6 +940,7 @@ async function authenticate() {
   return true;
 }
 async function loadAccount() {
+  hideNotice();
   await api("/api/v1/me");
   students = (await api("/api/v1/students")).map(normalizeStudent);
   if (!students.some((student) => student.id === selectedStudentId)) selectedStudentId = students[0]?.id || "";
@@ -1009,9 +1022,14 @@ document.addEventListener("submit", async (event) => {
     if (button) button.disabled = false;
   }
 });
+function openWide() {
+  if (!telegram) return;
+  telegram.ready();
+  telegram.expand();
+}
+
 async function start() {
-  telegram?.ready();
-  telegram?.expand();
+  openWide();
   const savedLanguage = localStorage.getItem("testishlab_language") || telegram?.initDataUnsafe?.user?.language_code;
   applyLanguage(LANGUAGES.includes(savedLanguage) ? savedLanguage : "uz");
   if (!telegram?.initData) return;
