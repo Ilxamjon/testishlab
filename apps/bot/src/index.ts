@@ -2,11 +2,13 @@ import { createServer } from "node:http";
 import { config } from "dotenv";
 import { fileURLToPath } from "node:url";
 import { Bot, InlineKeyboard } from "grammy";
+import { configureBotProfile, openButtonLabel, startMessage } from "./profile.js";
 
 config({ path: fileURLToPath(new URL("../../../.env", import.meta.url)) });
 
 const token = process.env.TELEGRAM_BOT_TOKEN;
-const miniAppUrl = process.env.MINI_APP_URL ?? "http://localhost:5173";
+const miniAppUrl = `${(process.env.MINI_APP_URL ?? "http://localhost:5173").replace(/\/$/, "")}?app=6`;
+const logoPath = fileURLToPath(new URL("../assets/logo.jpg", import.meta.url));
 
 if (process.env.RENDER === "true") {
   const port = Number(process.env.PORT || 10000);
@@ -23,12 +25,17 @@ if (!token) {
   if (process.env.RENDER === "true") await new Promise(() => undefined);
 } else {
   const bot = new Bot(token);
+  try {
+    await configureBotProfile(bot.api, miniAppUrl, logoPath);
+    console.info("Telegram bot profile updated.");
+  } catch (error) {
+    console.error("Telegram bot profile update failed:", error instanceof Error ? error.message : "unknown error");
+    if (process.argv.includes("--profile-only")) process.exitCode = 1;
+  }
+  if (process.argv.includes("--profile-only")) process.exit(process.exitCode ?? 0);
   bot.command("start", async (ctx) => {
-    const keyboard = new InlineKeyboard().webApp("Open Testishlab", miniAppUrl);
-    await ctx.reply(
-      "Testishlab platformasiga xush kelibsiz! Tilni Mini App ichida tanlashingiz mumkin.",
-      { reply_markup: keyboard }
-    );
+    const keyboard = new InlineKeyboard().webApp(openButtonLabel, miniAppUrl);
+    await ctx.reply(startMessage, { reply_markup: keyboard });
   });
   bot.catch((error) => console.error("Telegram bot error:", error));
   console.info("Telegram bot listening");
