@@ -23,8 +23,12 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   });
 
   await app.register(helmet);
+  const allowedOrigins = env.CORS_ORIGIN.split(",").map((item) => item.trim()).filter(Boolean);
+  for (const extra of [env.MINI_APP_URL, "https://testishlab-miniapp.onrender.com"]) {
+    if (extra.startsWith("https://") && !allowedOrigins.includes(extra)) allowedOrigins.push(extra);
+  }
   await app.register(cors, {
-    origin: env.CORS_ORIGIN.split(",").map((item) => item.trim()),
+    origin: allowedOrigins,
     credentials: true
   });
   await app.register(rateLimit, { max: 100, timeWindow: "1 minute" });

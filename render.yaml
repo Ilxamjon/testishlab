@@ -1,0 +1,35 @@
+# Render Blueprint. The API service already exists and is not redefined here.
+# https://testishlab-miniapp.onrender.com serves the Telegram Mini App.
+# https://testishlab-bot.onrender.com keeps @Testishlab2_bot online.
+services:
+  - type: web
+    name: testishlab-miniapp
+    runtime: node
+    branch: phase-1/foundation
+    plan: free
+    buildCommand: node --check apps/miniapp/server.mjs
+    startCommand: node apps/miniapp/server.mjs
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+
+  - type: web
+    name: testishlab-bot
+    runtime: node
+    branch: phase-1/foundation
+    plan: free
+    buildCommand: corepack enable && corepack prepare pnpm@9.15.5 --activate && pnpm install --no-frozen-lockfile --prod=false
+    startCommand: pnpm --filter @testishlab/bot start
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: TELEGRAM_BOT_USERNAME
+        value: Testishlab2_bot
+      - key: MINI_APP_URL
+        value: https://testishlab-miniapp.onrender.com
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false

@@ -23,6 +23,16 @@ describe("API health endpoints", () => {
     expect(response.json().error.code).toBe("DATABASE_NOT_CONFIGURED");
   });
 
+  it("allows the hosted mini app to call the API", async () => {
+    app = await buildApp();
+    const response = await app.inject({
+      method: "GET",
+      url: "/health",
+      headers: { origin: "https://testishlab-miniapp.onrender.com" }
+    });
+    expect(response.headers["access-control-allow-origin"]).toBe("https://testishlab-miniapp.onrender.com");
+  });
+
   it("returns a consistent 404 response", async () => {
     app = await buildApp();
     const response = await app.inject({ method: "GET", url: "/missing" });
